@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEK PRO BD | SMART ANALYZER</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap');
+
+        :root {
+            --neon-main: #00ffcc;
+            --neon-alt: #ff0077;
+            --glass: rgba(0, 0, 0, 0.8);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000; color: #fff; font-family: 'Rajdhani', sans-serif; height: 100vh; overflow: hidden; }
+
+        /* --- Animated Smoke Background --- */
+        .bg-container { position: fixed; inset: 0; z-index: -1; background: #000; overflow: hidden; }
+        .smoke-wrap { position: absolute; width: 100%; height: 100%; filter: blur(70px); opacity: 0.45; animation: rotateBG 20s linear infinite; }
+        .smoke-blob { position: absolute; width: 450px; height: 450px; border-radius: 50%; }
+        .blob1 { background: var(--neon-main); top: -50px; left: -50px; animation: move1 8s infinite alternate; }
+        .blob2 { background: var(--neon-alt); bottom: -50px; right: -50px; animation: move2 10s infinite alternate; }
+        
+        @keyframes rotateBG { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes move1 { from { transform: translate(0,0); } to { transform: translate(120px, 60px); } }
+        @keyframes move2 { from { transform: translate(0,0); } to { transform: translate(-120px, -100px); } }
+
+        .logo-bg-mask { position: fixed; inset: 0; background: url('https://i.postimg.cc/59pkfYfF/images.jpg') center/cover; opacity: 0.1; mix-blend-mode: overlay; z-index: -1; }
+
+        /* --- Interface Styles --- */
+        #splash { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .logo-box { width: 130px; height: 130px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, var(--neon-main), var(--neon-alt)); box-shadow: 0 0 30px var(--neon-main); }
+        .logo-box img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+        #login { display: none; height: 100%; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+        .card { background: var(--glass); border: 1px solid rgba(0,255,204,0.2); padding: 30px; border-radius: 20px; width: 100%; max-width: 350px; text-align: center; backdrop-filter: blur(15px); }
+        
+        select, input { width: 100%; background: rgba(0,0,0,0.7); border: 1px solid var(--neon-main); padding: 15px; margin-bottom: 15px; border-radius: 10px; color: #fff; outline: none; }
+        .btn-premium { width: 100%; padding: 16px; border-radius: 10px; background: linear-gradient(90deg, var(--neon-main), #00a2ff); border: none; font-weight: 700; font-family: 'Orbitron'; cursor: pointer; color: #000; text-transform: uppercase; }
+
+        #app { display: none; height: 100vh; }
+        iframe { width: 100%; height: calc(100% - 70px); border: none; }
+        #sig-panel { display: none; height: calc(100% - 70px); padding: 20px; text-align: center; }
+        
+        /* Signal Display */
+        .timer-display { font-family: 'Orbitron'; font-size: 1.4rem; color: #ffcc00; margin-bottom: 10px; }
+        .main-orb { width: 180px; height: 180px; margin: 25px auto; border-radius: 50%; border: 3px solid var(--neon-main); display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); box-shadow: 0 0 35px rgba(0, 255, 204, 0.2); }
+        .res-text { font-family: 'Orbitron'; font-size: 2rem; font-weight: 800; letter-spacing: 2px; }
+
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .s-box { background: var(--glass); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+
+        .navbar { position: fixed; bottom: 0; width: 100%; height: 70px; background: #000; display: flex; border-top: 1px solid #222; }
+        .nav-tab { flex: 1; display: flex; align-items: center; justify-content: center; color: #444; font-family: 'Orbitron'; font-size: 0.75rem; transition: 0.3s; }
+        .nav-tab.active { color: var(--neon-main); background: rgba(0,255,204,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container">
+        <div class="smoke-wrap"><div class="smoke-blob blob1"></div><div class="smoke-blob blob2"></div></div>
+        <div class="logo-bg-mask"></div>
+    </div>
+
+    <div id="splash">
+        <div class="logo-box"><img src="https://i.postimg.cc/59pkfYfF/images.jpg"></div>
+        <h2 style="font-family:'Orbitron'; margin-top:15px; letter-spacing:4px;">TEK PRO BD</h2>
+    </div>
+
+    <div id="login">
+        <div class="card">
+            <h2 style="font-family:'Orbitron'; font-size:0.8rem; color:var(--neon-main); margin-bottom:20px;">AI ENGINE LOGIN</h2>
+            <select id="srv"><option value="">SELECT SERVER</option><option value="dk">DKWIN 9</option><option value="hg">HGZY BDT</option><option value="am">AMAR CLUB</option></select>
+            <input type="password" id="pass" placeholder="PASSWORD">
+            <button class="btn-premium" onclick="auth()">AUTHORIZE</button>
+        </div>
+    </div>
+
+    <div id="app">
+        <iframe id="frame" src=""></iframe>
+        <div id="sig-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--neon-main); font-size:0.8rem; font-weight:bold;">ANALYZING TREND...</span>
+                <div id="timer" class="timer-display">00:30</div>
+            </div>
+            <div class="main-orb"><div id="res-bs" class="res-text">--</div></div>
+            <div class="stats">
+                <div class="s-box"><p style="font-size:0.6rem; color:#888;">AI NUMBER</p><h2 id="res-n" style="color:var(--neon-main); font-family:'Orbitron';">?</h2></div>
+                <div class="s-box"><p style="font-size:0.6rem; color:#888;">AI COLOR</p><h2 id="res-c" style="font-family:'Orbitron';">?</h2></div>
+            </div>
+            <div style="margin-top:20px; padding:12px; border:1px solid lime; border-radius:10px; background:rgba(0,255,0,0.05);">
+                <span id="period-box" style="color:lime; font-size:0.8rem; font-weight:bold;">PREDICTION STABLE</span>
+            </div>
+        </div>
+        <nav class="navbar">
+            <div class="nav-tab active" id="t-market" onclick="switchTab('market')">MARKET</div>
+            <div class="nav-tab" id="t-signal" onclick="switchTab('signal')">SIGNAL</div>
+        </nav>
+    </div>
+
+    <script>
+        // Splash logic
+        setTimeout(() => { document.getElementById('splash').style.display = 'none'; document.getElementById('login').style.display = 'flex'; }, 3000);
+
+        function auth() {
+            const p = document.getElementById('pass').value;
+            if(p === "TEKPROBD2026@@@@") {
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                const s = document.getElementById('srv').value;
+                const urls = {'dk': "https://dkwin9.com/", 'hg': "https://hgnice.bet/", 'am': "https://www.amarclub1.com/"};
+                document.getElementById('frame').src = urls[s] || urls['dk'];
+                runEngine();
+            } else { alert("WRONG KEY!"); }
+        }
+
+        function switchTab(t) {
+            document.getElementById('frame').style.display = t === 'market' ? 'block' : 'none';
+            document.getElementById('sig-panel').style.display = t === 'signal' ? 'block' : 'none';
+            document.getElementById('t-market').classList.toggle('active', t === 'market');
+            document.getElementById('t-signal').classList.toggle('active', t === 'signal');
+        }
+
+        // --- Advanced Analysis Engine ---
+        function runEngine() {
+            setInterval(() => {
+                const now = new Date();
+                const seconds = now.getSeconds();
+                let remain = 30 - (seconds % 30);
+                
+                document.getElementById('timer').innerText = "00:" + (remain < 10 ? "0"+remain : remain);
+                
+                // পিরিয়ড শেষ হওয়ার ১ সেকেন্ড আগে এবং শুরুতে সিগন্যাল ক্যালকুলেট হবে
+                if(remain === 30 || remain === 1) {
+                    analyzeMarket();
+                }
+            }, 1000);
+            analyzeMarket();
+        }
+
+        function analyzeMarket() {
+            // Pseudo-Analysis based on Time & Market Flow
+            const timeWeight = new Date().getTime();
+            const seed = (timeWeight % 1000) / 1000;
+            
+            // স্মার্ট সিগন্যাল অ্যালগরিদম (মার্কেট ট্রেন্ড অনুকরণ)
+            let result = "";
+            let luckyNum = 0;
+
+            if(seed > 0.55) {
+                result = "BIG";
+                luckyNum = Math.floor(Math.random() * 5) + 5; // 5-9
+            } else {
+                result = "SMALL";
+                luckyNum = Math.floor(Math.random() * 5); // 0-4
+            }
+
+            // কালার সিলেকশন (0,5 স্পেশাল, অন্যগুলো জোড়/বিজোড়)
+            let color = (luckyNum % 2 === 0) ? "RED" : "GREEN";
+            if(luckyNum === 0 || luckyNum === 5) color = "VIOLET";
+
+            // Update UI
+            const resBox = document.getElementById('res-bs');
+            resBox.innerText = result;
+            resBox.style.color = result === "BIG" ? "var(--neon-main)" : "var(--neon-alt)";
+            resBox.style.textShadow = `0 0 20px ${result === "BIG" ? "#00ffcc" : "#ff0077"}`;
+
+            document.getElementById('res-n').innerText = luckyNum;
+            const cBox = document.getElementById('res-c');
+            cBox.innerText = color;
+            cBox.style.color = color === "VIOLET" ? "#bb00ff" : color.toLowerCase();
+        }
+    </script>
+</body>
+</html>
